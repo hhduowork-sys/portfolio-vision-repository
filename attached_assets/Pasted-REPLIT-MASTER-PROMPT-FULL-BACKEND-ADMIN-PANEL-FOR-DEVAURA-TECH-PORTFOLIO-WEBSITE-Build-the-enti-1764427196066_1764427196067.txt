@@ -1,0 +1,212 @@
+REPLIT MASTER PROMPT – FULL BACKEND + ADMIN PANEL FOR DEVAURA TECH PORTFOLIO WEBSITE
+
+Build the entire backend system for my portfolio website using:
+
+Node.js + Express
+
+Supabase database
+
+Cloudinary for image storage
+
+JWT authentication
+
+Secure admin-only endpoints
+
+Fully functional admin panel
+
+API for frontend
+
+🔐 ADMIN SYSTEM REQUIREMENTS
+
+Admin login URL:
+
+/admin/login
+
+
+Admin Login Credentials (store ONLY in secrets, never in code):
+
+ADMIN_EMAIL = hassantousif9999@email.com
+ADMIN_PASSWORD = matrix@6666
+JWT_SECRET = anyrandomstring
+
+⚠ VERY IMPORTANT SECURITY RULES:
+
+Never show email/password on frontend
+
+No autofill
+
+No placeholder examples
+
+No console logs
+
+No visible credentials
+
+No secrets in static files
+
+No admin link on public website
+
+No admin routes preloaded
+
+Admin access ONLY after secure login.
+
+🔐 ADMIN PANEL FEATURES TO BUILD IN BACKEND
+
+Build FULL CRUD systems:
+
+1. Projects
+
+title
+
+description
+
+category
+
+tech stack
+
+live link
+
+github link
+
+images (Cloudinary)
+
+2. Services
+
+name
+
+icon
+
+description
+
+3. Categories
+
+name
+
+description
+
+feature list
+
+preview images
+
+templates
+
+4. Hero Section Settings
+
+headline
+
+subheadline
+
+animation file
+
+CTA buttons
+
+5. Testimonials
+
+name
+
+image
+
+review
+
+6. Contact Messages
+
+Incoming POST from frontend → save to DB.
+
+📡 API ROUTES TO CREATE
+Public APIs (Frontend Uses These)
+GET /api/projects
+GET /api/categories
+GET /api/services
+POST /api/contact
+
+Admin APIs (Protected by JWT)
+POST /api/admin/login
+POST /api/projects
+PUT /api/projects/:id
+DELETE /api/projects/:id
+
+POST /api/categories
+PUT /api/categories/:id
+DELETE /api/categories/:id
+
+POST /api/services
+PUT /api/services/:id
+DELETE /api/services/:id
+
+
+All admin routes require authorization.
+
+🗄️ DATABASE STRUCTURE (SUPABASE)
+
+Create tables:
+
+projects
+
+services
+
+categories
+
+testimonials
+
+hero_settings
+
+site_settings
+
+contact_messages
+
+admin_activity_log
+
+☁ FILE STORAGE
+
+Use Cloudinary for:
+
+Project images
+
+Category images
+
+Team images
+
+Template screenshots
+
+3D animation files
+
+🔒 MIDDLEWARE + SECURITY
+
+Create middleware for:
+
+JWT verification
+
+Rate limiting admin login
+
+Input validation
+
+CORS setup
+
+Sanitizing inputs
+
+Error handling
+
+♻ FRONTEND INTEGRATION
+
+Serve Lovable frontend build folder from Replit:
+
+app.use(express.static("dist"));
+
+
+Then fallback:
+
+app.get("*", (req, res) => {
+   res.sendFile(path.join(__dirname, "dist/index.html"));
+});
+
+🎯 FINAL RESULT
+
+This backend MUST:
+
+✔ Connect with frontend
+✔ Store everything dynamically
+✔ Allow full admin control
+✔ Be fully secure
+✔ Never expose sensitive data
+✔ Perfectly power the Devaura Tech website
+
+END OF REPLIT MASTER PROMPT
