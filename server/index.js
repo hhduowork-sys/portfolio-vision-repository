@@ -12,8 +12,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-const isProduction = process.env.NODE_ENV === 'production' || process.env.REPL_SLUG;
-const PORT = isProduction ? (process.env.PORT || 5000) : 3001;
+const isProduction = process.env.NODE_ENV === 'production';
+const PORT = isProduction ? 5000 : 3001;
 const HOST = isProduction ? '0.0.0.0' : 'localhost';
 
 app.use(helmet({
