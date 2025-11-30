@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Target, Award, Users, Zap, Shield, TrendingUp } from "lucide-react";
+import { Target, Award, Users, Zap, Shield, TrendingUp, Code, Headphones, Lightbulb, Rocket } from "lucide-react";
 import { useState, useEffect } from "react";
 import { api, TeamMember } from "@/lib/api";
 
@@ -41,6 +41,26 @@ const About = () => {
       icon: Users,
       title: "Client First",
       description: "Your satisfaction is our top priority",
+    },
+    {
+      icon: Code,
+      title: "Expert Team",
+      description: "Experienced developers and designers dedicated to excellence",
+    },
+    {
+      icon: Lightbulb,
+      title: "Custom Solutions",
+      description: "Tailored websites built specifically for your unique needs",
+    },
+    {
+      icon: Headphones,
+      title: "Ongoing Support",
+      description: "Dedicated support and maintenance after launch",
+    },
+    {
+      icon: Rocket,
+      title: "Latest Technology",
+      description: "Built with cutting-edge tools and frameworks",
     },
   ];
 
