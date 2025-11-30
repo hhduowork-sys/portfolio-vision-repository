@@ -92,6 +92,20 @@ router.get('/testimonials', async (req, res) => {
   }
 });
 
+router.get('/team', async (req, res) => {
+  try {
+    const { data, error } = await supabase
+      .from('team_members')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    if (error) throw error;
+    res.json(data || []);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to fetch team members' });
+  }
+});
+
 router.get('/hero-settings', async (req, res) => {
   try {
     const { data, error } = await supabase

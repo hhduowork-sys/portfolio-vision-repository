@@ -1,7 +1,26 @@
 import { motion } from "framer-motion";
 import { Target, Award, Users, Zap, Shield, TrendingUp } from "lucide-react";
+import { useState, useEffect } from "react";
+import { api, TeamMember } from "@/lib/api";
 
 const About = () => {
+  const [team, setTeam] = useState<TeamMember[]>([]);
+  const [isLoadingTeam, setIsLoadingTeam] = useState(true);
+
+  useEffect(() => {
+    const fetchTeam = async () => {
+      try {
+        const data = await api.getTeamMembers();
+        setTeam(data);
+      } catch (error) {
+        console.error('Failed to fetch team members:', error);
+      } finally {
+        setIsLoadingTeam(false);
+      }
+    };
+    fetchTeam();
+  }, []);
+
   const reasons = [
     {
       icon: Zap,
@@ -119,35 +138,56 @@ const About = () => {
           </div>
         </motion.section>
 
-        {/* Team Section (Optional) */}
-        <motion.section
-          initial={{ opacity: 0, y: 30 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.8 }}
-          className="text-center"
-        >
-          <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6">
-            Meet Our <span className="text-gradient">Team</span>
-          </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-12">
-            A dedicated group of professionals committed to bringing your vision to life
-          </p>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-            {[1, 2, 3].map((member) => (
-              <div
-                key={member}
-                className="bg-card border border-border rounded-2xl p-6 hover:border-primary transition-all hover:glow-effect"
-              >
-                <div className="w-24 h-24 rounded-full bg-gradient-accent mx-auto mb-4 glow-effect"></div>
-                <h3 className="text-xl font-heading font-semibold mb-1">Team Member</h3>
-                <p className="text-primary text-sm mb-2">Role</p>
-                <p className="text-muted-foreground text-sm">Expert in web development</p>
-              </div>
-            ))}
-          </div>
-        </motion.section>
+        {/* Team Section */}
+        {!isLoadingTeam && team.length > 0 && (
+          <motion.section
+            initial={{ opacity: 0, y: 30 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.8 }}
+            className="text-center"
+          >
+            <h2 className="text-3xl md:text-4xl font-heading font-bold mb-6">
+              Meet Our <span className="text-gradient">Team</span>
+            </h2>
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-12">
+              A dedicated group of professionals committed to bringing your vision to life
+            </p>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-w-5xl mx-auto">
+              {team.map((member, index) => (
+                <motion.div
+                  key={member.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, delay: index * 0.1 }}
+                  className="bg-card border border-border rounded-2xl p-6 hover:border-primary transition-all hover:glow-effect group"
+                >
+                  {member.image ? (
+                    <img src={member.image} alt={member.name} className="w-24 h-24 rounded-full object-cover mx-auto mb-4" />
+                  ) : (
+                    <div className="w-24 h-24 rounded-full bg-gradient-accent mx-auto mb-4 glow-effect flex items-center justify-center text-3xl font-bold text-white">
+                      {member.name.charAt(0)}
+                    </div>
+                  )}
+                  <h3 className="text-xl font-heading font-semibold mb-1">{member.name}</h3>
+                  <p className="text-primary text-sm mb-3">{member.role}</p>
+                  {member.bio && <p className="text-muted-foreground text-sm mb-3">{member.bio}</p>}
+                  {member.skills && member.skills.length > 0 && (
+                    <div className="flex flex-wrap gap-2 justify-center">
+                      {member.skills.map((skill) => (
+                        <span key={skill} className="px-2 py-1 rounded-full bg-secondary text-foreground text-xs font-medium">
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+            </div>
+          </motion.section>
+        )}
       </div>
     </div>
   );

@@ -560,6 +560,78 @@ router.get('/dashboard-stats', verifyToken, async (req, res) => {
   }
 });
 
+router.post('/team', verifyToken, upload.single('image'), async (req, res) => {
+  try {
+    const { name, role, bio, skills } = req.body;
+    const image = req.file ? req.file.path : null;
+
+    const { data, error } = await supabase
+      .from('team_members')
+      .insert([{ name, role, bio, image, skills: skills ? JSON.parse(skills) : [] }])
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    await supabase.from('admin_activity_log').insert([{
+      action: 'create_team_member',
+      details: `Added team member: ${name}`,
+      ip_address: req.ip,
+    }]);
+
+    res.status(201).json(data);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to create team member' });
+  }
+});
+
+router.put('/team/:id', verifyToken, upload.single('image'), async (req, res) => {
+  try {
+    const { name, role, bio, skills, existing_image } = req.body;
+    const image = req.file ? req.file.path : existing_image;
+
+    const { data, error } = await supabase
+      .from('team_members')
+      .update({ name, role, bio, image, skills: skills ? JSON.parse(skills) : [], updated_at: new Date().toISOString() })
+      .eq('id', req.params.id)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    await supabase.from('admin_activity_log').insert([{
+      action: 'update_team_member',
+      details: `Updated team member: ${name}`,
+      ip_address: req.ip,
+    }]);
+
+    res.json(data);
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to update team member' });
+  }
+});
+
+router.delete('/team/:id', verifyToken, async (req, res) => {
+  try {
+    const { error } = await supabase
+      .from('team_members')
+      .delete()
+      .eq('id', req.params.id);
+
+    if (error) throw error;
+
+    await supabase.from('admin_activity_log').insert([{
+      action: 'delete_team_member',
+      details: `Deleted team member ID: ${req.params.id}`,
+      ip_address: req.ip,
+    }]);
+
+    res.json({ message: 'Team member deleted successfully' });
+  } catch (error) {
+    res.status(500).json({ error: 'Failed to delete team member' });
+  }
+});
+
 router.post('/upload', verifyToken, upload.single('file'), (req, res) => {
   try {
     if (!req.file) {

@@ -193,6 +193,22 @@ class ApiClient {
   async submitContact(data: ContactFormData) {
     return this.post<{ message: string }>('/contact', data);
   }
+
+  async getTeamMembers() {
+    return this.get<TeamMember[]>('/team');
+  }
+
+  async createTeamMember(data: FormData) {
+    return this.post<TeamMember>('/admin/team', data);
+  }
+
+  async updateTeamMember(id: string, data: FormData) {
+    return this.put<TeamMember>(`/admin/team/${id}`, data);
+  }
+
+  async deleteTeamMember(id: string) {
+    return this.delete(`/admin/team/${id}`);
+  }
 }
 
 export interface Project {
@@ -244,6 +260,17 @@ export interface Testimonial {
   company?: string;
   role?: string;
   rating?: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface TeamMember {
+  id: string;
+  name: string;
+  role: string;
+  bio?: string;
+  image?: string;
+  skills?: string[];
   created_at: string;
   updated_at: string;
 }
