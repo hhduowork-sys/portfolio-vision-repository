@@ -102,6 +102,10 @@ class ApiClient {
     return this.get<Category[]>('/categories');
   }
 
+  async getCategory(id: string) {
+    return this.get<Category>(`/categories/${id}`);
+  }
+
   async getServices() {
     return this.get<Service[]>('/services');
   }
