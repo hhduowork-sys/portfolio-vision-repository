@@ -2,7 +2,6 @@ import { motion } from "framer-motion";
 import { ExternalLink } from "lucide-react";
 import { useState, useEffect } from "react";
 import { api, Project } from "@/lib/api";
-import PortfolioProjectSection from "@/components/PortfolioProjectSection";
 
 const Portfolio = () => {
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
@@ -23,32 +22,23 @@ const Portfolio = () => {
     fetchProjects();
   }, []);
 
-  const handleHostingSelect = (hosting: string) => {
-    console.log(`Selected hosting: ${hosting}`);
-  };
-
   return (
-    <div>
-      {/* Featured Project Section */}
-      <PortfolioProjectSection onHostingSelect={handleHostingSelect} />
-
-      {/* All Projects Section */}
-      <div className="min-h-screen pt-24 pb-16 px-4 bg-gradient-to-br from-slate-900 to-slate-800">
-        <div className="container mx-auto">
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="text-center mb-16"
-          >
-            <h1 className="text-5xl md:text-6xl font-heading font-bold mb-6">
-              Our <span className="text-gradient">Recent Projects</span>
-            </h1>
-            <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-              Explore more recent projects and see what we can create for you
-            </p>
-          </motion.div>
+    <div className="min-h-screen pt-24 pb-16 px-4">
+      <div className="container mx-auto">
+        {/* Header */}
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="text-center mb-16"
+        >
+          <h1 className="text-5xl md:text-6xl font-heading font-bold mb-6">
+            Our <span className="text-gradient">Portfolio</span>
+          </h1>
+          <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
+            Explore our recent projects and see what we can create for you
+          </p>
+        </motion.div>
 
         {/* Projects Grid */}
         {isLoading ? (
@@ -102,58 +92,57 @@ const Portfolio = () => {
           </div>
         )}
 
-          {/* Project Modal */}
-          {selectedProject && (
+        {/* Project Modal */}
+        {selectedProject && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
+            onClick={() => setSelectedProject(null)}
+          >
             <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4"
-              onClick={() => setSelectedProject(null)}
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              className="bg-card border border-border rounded-2xl max-w-4xl w-full p-8"
+              onClick={(e) => e.stopPropagation()}
             >
-              <motion.div
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                className="bg-card border border-border rounded-2xl max-w-4xl w-full p-8"
-                onClick={(e) => e.stopPropagation()}
-              >
-                {projects.find((p) => p.id === selectedProject) && (
-                  <>
-                    {projects.find((p) => p.id === selectedProject)?.images?.[0] && (
-                      <img src={projects.find((p) => p.id === selectedProject)?.images?.[0]} alt="project" className="aspect-video rounded-xl mb-6 w-full object-cover" />
-                    )}
-                    <h2 className="text-3xl font-heading font-bold mb-4">
-                      {projects.find((p) => p.id === selectedProject)?.title}
-                    </h2>
-                    <p className="text-lg text-muted-foreground mb-6">
-                      {projects.find((p) => p.id === selectedProject)?.description}
-                    </p>
-                    <div className="mb-6">
-                      <h3 className="font-heading font-semibold mb-3">Technologies Used:</h3>
-                      <div className="flex flex-wrap gap-2">
-                        {projects
-                          .find((p) => p.id === selectedProject)
-                          ?.tech_stack?.map((tech) => (
-                            <span
-                              key={tech}
-                              className="px-4 py-2 rounded-full bg-secondary text-foreground font-medium"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                      </div>
+              {projects.find((p) => p.id === selectedProject) && (
+                <>
+                  {projects.find((p) => p.id === selectedProject)?.images?.[0] && (
+                    <img src={projects.find((p) => p.id === selectedProject)?.images?.[0]} alt="project" className="aspect-video rounded-xl mb-6 w-full object-cover" />
+                  )}
+                  <h2 className="text-3xl font-heading font-bold mb-4">
+                    {projects.find((p) => p.id === selectedProject)?.title}
+                  </h2>
+                  <p className="text-lg text-muted-foreground mb-6">
+                    {projects.find((p) => p.id === selectedProject)?.description}
+                  </p>
+                  <div className="mb-6">
+                    <h3 className="font-heading font-semibold mb-3">Technologies Used:</h3>
+                    <div className="flex flex-wrap gap-2">
+                      {projects
+                        .find((p) => p.id === selectedProject)
+                        ?.tech_stack?.map((tech) => (
+                          <span
+                            key={tech}
+                            className="px-4 py-2 rounded-full bg-secondary text-foreground font-medium"
+                          >
+                            {tech}
+                          </span>
+                        ))}
                     </div>
-                    <button
-                      onClick={() => setSelectedProject(null)}
-                      className="px-6 py-3 rounded-full bg-primary text-white font-semibold hover:bg-primary/90 transition-all"
-                    >
-                      Close
-                    </button>
-                  </>
-                )}
-              </motion.div>
+                  </div>
+                  <button
+                    onClick={() => setSelectedProject(null)}
+                    className="px-6 py-3 rounded-full bg-primary text-white font-semibold hover:bg-primary/90 transition-all"
+                  >
+                    Close
+                  </button>
+                </>
+              )}
             </motion.div>
-          )}
-        </div>
+          </motion.div>
+        )}
       </div>
     </div>
   );
