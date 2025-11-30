@@ -22,13 +22,16 @@ function timingSafeEqual(a, b) {
   }
   const bufA = Buffer.from(a);
   const bufB = Buffer.from(b);
+  
   if (bufA.length !== bufB.length) {
-    const padded = Buffer.alloc(bufA.length);
-    bufB.copy(padded);
-    crypto.timingSafeEqual(bufA, padded);
     return false;
   }
-  return crypto.timingSafeEqual(bufA, bufB);
+  
+  try {
+    return crypto.timingSafeEqual(bufA, bufB);
+  } catch (e) {
+    return false;
+  }
 }
 
 router.post('/login', loginLimiter, validateLogin, async (req, res) => {
