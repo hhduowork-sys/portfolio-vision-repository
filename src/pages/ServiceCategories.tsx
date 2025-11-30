@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { api, Category } from "@/lib/api";
 
 const ServiceCategories = () => {
@@ -67,29 +68,31 @@ const ServiceCategories = () => {
                 transition={{ duration: 0.8, delay: index * 0.1 }}
                 className="group h-full"
               >
-                <div className={`bg-gradient-to-br ${colors[index % colors.length]} p-8 rounded-2xl h-full flex flex-col justify-between text-white hover:glow-effect transition-all transform hover:scale-105 group-hover:shadow-2xl`}>
-                  <div>
-                    {category.images?.[0] && (
-                      <img src={category.images[0]} alt={category.name} className="w-full h-32 object-cover rounded-lg mb-4" />
-                    )}
-                    <h3 className="text-2xl font-heading font-bold mb-2">{category.name}</h3>
-                    <p className="text-white/90 text-sm">{category.description}</p>
-                  </div>
-                  {category.features && category.features.length > 0 && (
-                    <div className="mt-4 text-white/80 text-xs">
-                      <p className="font-semibold mb-2">Features:</p>
-                      <ul className="space-y-1">
-                        {category.features.slice(0, 3).map((feature, i) => (
-                          <li key={i}>✓ {feature}</li>
-                        ))}
-                      </ul>
+                <Link to={`/services/category/${category.id}`} className="block h-full">
+                  <div className={`bg-gradient-to-br ${colors[index % colors.length]} p-8 rounded-2xl h-full flex flex-col justify-between text-white hover:glow-effect transition-all transform hover:scale-105 group-hover:shadow-2xl cursor-pointer`}>
+                    <div>
+                      {category.images?.[0] && (
+                        <img src={category.images[0]} alt={category.name} className="w-full h-32 object-cover rounded-lg mb-4" />
+                      )}
+                      <h3 className="text-2xl font-heading font-bold mb-2">{category.name}</h3>
+                      <p className="text-white/90 text-sm">{category.description}</p>
                     </div>
-                  )}
-                  <div className="flex items-center gap-2 text-white/80 group-hover:text-white transition-colors mt-4">
-                    <span>Learn More</span>
-                    <span>→</span>
+                    {category.features && category.features.length > 0 && (
+                      <div className="mt-4 text-white/80 text-xs">
+                        <p className="font-semibold mb-2">Features:</p>
+                        <ul className="space-y-1">
+                          {category.features.slice(0, 3).map((feature, i) => (
+                            <li key={i}>✓ {feature}</li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    <div className="flex items-center gap-2 text-white/80 group-hover:text-white transition-colors mt-4">
+                      <span>Learn More</span>
+                      <span>→</span>
+                    </div>
                   </div>
-                </div>
+                </Link>
               </motion.div>
             ))}
           </div>
