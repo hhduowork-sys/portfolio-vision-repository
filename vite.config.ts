@@ -8,13 +8,18 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "0.0.0.0",
     port: 5000,
-    strictPort: true,
-    allowedHosts: [
-      "296cdd05-3067-469f-a059-23261a354179-00-3m75v1alsv2fr.sisko.replit.dev",
-    ],
+    strictPort: false,
+    allowedHosts: true,
     hmr: {
-      clientPort: 443,
-      protocol: "wss",
+      host: "localhost",
+      port: 5000,
+      protocol: "http",
+    },
+    proxy: {
+      "/api": {
+        target: "http://localhost:3001",
+        changeOrigin: true,
+      },
     },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(
