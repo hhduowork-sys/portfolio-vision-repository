@@ -18,6 +18,7 @@ import AdminDashboard from "./pages/admin/Dashboard";
 import AdminProjects from "./pages/admin/Projects";
 import AdminCategories from "./pages/admin/Categories";
 import AdminServices from "./pages/admin/Services";
+import AdminTeam from "./pages/admin/Team";
 import AdminTestimonials from "./pages/admin/Testimonials";
 import AdminMessages from "./pages/admin/Messages";
 import AdminSettings from "./pages/admin/Settings";
@@ -38,6 +39,7 @@ function AppLayout() {
           <Route path="projects" element={<AdminProjects />} />
           <Route path="categories" element={<AdminCategories />} />
           <Route path="services" element={<AdminServices />} />
+          <Route path="team" element={<AdminTeam />} />
           <Route path="testimonials" element={<AdminTestimonials />} />
           <Route path="messages" element={<AdminMessages />} />
           <Route path="settings" element={<AdminSettings />} />

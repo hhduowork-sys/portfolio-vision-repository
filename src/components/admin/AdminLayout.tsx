@@ -12,7 +12,8 @@ import {
   Settings, 
   LogOut,
   Menu,
-  X
+  X,
+  Users
 } from 'lucide-react';
 
 const navItems = [
@@ -20,6 +21,7 @@ const navItems = [
   { path: '/admin/projects', label: 'Projects', icon: FolderKanban },
   { path: '/admin/categories', label: 'Categories', icon: Layers },
   { path: '/admin/services', label: 'Services', icon: Briefcase },
+  { path: '/admin/team', label: 'Team', icon: Users },
   { path: '/admin/testimonials', label: 'Testimonials', icon: Star },
   { path: '/admin/messages', label: 'Messages', icon: MessageSquare },
   { path: '/admin/settings', label: 'Settings', icon: Settings },
