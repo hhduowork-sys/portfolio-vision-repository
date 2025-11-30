@@ -70,13 +70,16 @@ router.post('/login', loginLimiter, validateLogin, async (req, res) => {
     console.log('[LOGIN] Token generated successfully');
 
     // Log activity asynchronously without blocking response
-    supabase.from('admin_activity_log').insert([{
-      action: 'login',
-      details: 'Admin logged in successfully',
-      ip_address: req.ip,
-    }]).catch((err) => {
-      console.error('[LOGIN] Activity log error:', err.message);
-    });
+    try {
+      const { error: logError } = await supabase.from('admin_activity_log').insert([{
+        action: 'login',
+        details: 'Admin logged in successfully',
+        ip_address: req.ip,
+      }]);
+      if (logError) console.error('[LOGIN] Activity log error:', logError.message);
+    } catch (logErr) {
+      console.error('[LOGIN] Activity log exception:', logErr.message);
+    }
 
     res.json({ token, message: 'Login successful' });
   } catch (error) {
