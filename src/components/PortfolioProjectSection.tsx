@@ -15,7 +15,7 @@ interface ProjectSectionProps {
   responsibilities?: string[];
   liveLink?: string;
   githubLink?: string;
-  onHostingSelect?: (hosting: string) => void;
+  onHostingSelect?: ((hosting: string) => void) | undefined;
 }
 
 const PortfolioProjectSection = ({
