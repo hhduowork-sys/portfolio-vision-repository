@@ -40,13 +40,22 @@ router.post('/login', loginLimiter, validateLogin, async (req, res) => {
     
     const adminEmail = process.env.ADMIN_EMAIL;
     const adminPassword = process.env.ADMIN_PASSWORD;
+    const jwtSecret = process.env.JWT_SECRET;
 
-    if (!adminEmail || !adminPassword) {
+    console.log('[LOGIN] Email:', email);
+    console.log('[LOGIN] Admin Email Configured:', !!adminEmail);
+    console.log('[LOGIN] Admin Password Configured:', !!adminPassword);
+    console.log('[LOGIN] JWT Secret Configured:', !!jwtSecret);
+
+    if (!adminEmail || !adminPassword || !jwtSecret) {
+      console.error('[LOGIN] Missing credentials:', { adminEmail: !!adminEmail, adminPassword: !!adminPassword, jwtSecret: !!jwtSecret });
       return res.status(500).json({ error: 'Server configuration error' });
     }
 
     const emailMatch = timingSafeEqual(email, adminEmail);
     const passwordMatch = timingSafeEqual(password, adminPassword);
+
+    console.log('[LOGIN] Email Match:', emailMatch, 'Password Match:', passwordMatch);
 
     if (!emailMatch || !passwordMatch) {
       return res.status(401).json({ error: 'Invalid credentials' });
@@ -54,18 +63,24 @@ router.post('/login', loginLimiter, validateLogin, async (req, res) => {
 
     const token = jwt.sign(
       { email: adminEmail, role: 'admin' },
-      process.env.JWT_SECRET,
+      jwtSecret,
       { expiresIn: '24h' }
     );
 
-    await supabase.from('admin_activity_log').insert([{
+    console.log('[LOGIN] Token generated successfully');
+
+    // Log activity asynchronously without blocking response
+    supabase.from('admin_activity_log').insert([{
       action: 'login',
       details: 'Admin logged in successfully',
       ip_address: req.ip,
-    }]).catch(() => {});
+    }]).catch((err) => {
+      console.error('[LOGIN] Activity log error:', err.message);
+    });
 
     res.json({ token, message: 'Login successful' });
   } catch (error) {
+    console.error('[LOGIN] Error:', error.message, error.stack);
     res.status(500).json({ error: 'Login failed' });
   }
 });
