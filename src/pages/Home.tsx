@@ -1,11 +1,29 @@
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowRight, Code, Palette, Rocket, CheckCircle } from "lucide-react";
+import { ArrowRight, Code, Palette, Rocket, CheckCircle, Star } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
 import Logo3D from "@/components/Logo3D";
 import ParticleBackground from "@/components/ParticleBackground";
 import heroBg from "@/assets/hero-bg.jpeg";
+import { api, Testimonial } from "@/lib/api";
 
 const Home = () => {
+  const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
+  const [isLoadingTestimonials, setIsLoadingTestimonials] = useState(true);
+
+  useEffect(() => {
+    const fetchTestimonials = async () => {
+      try {
+        const data = await api.getTestimonials();
+        setTestimonials(data);
+      } catch (error) {
+        console.error('Failed to fetch testimonials:', error);
+      } finally {
+        setIsLoadingTestimonials(false);
+      }
+    };
+    fetchTestimonials();
+  }, []);
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 500], [0, 150]);
   const scale = useTransform(scrollY, [0, 500], [1, 1.2]);
@@ -193,6 +211,65 @@ const Home = () => {
           </div>
         </div>
       </section>
+
+      {/* Testimonials Section */}
+      {!isLoadingTestimonials && testimonials.length > 0 && (
+        <section className="relative z-10 py-20 px-4 bg-card/50">
+          <div className="container mx-auto">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.8 }}
+              className="text-center mb-16"
+            >
+              <h2 className="text-4xl md:text-5xl font-heading font-bold mb-4">
+                What Our <span className="text-gradient">Clients Say</span>
+              </h2>
+              <p className="text-xl text-muted-foreground">
+                Real feedback from businesses we've helped grow
+              </p>
+            </motion.div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {testimonials.slice(0, 3).map((testimonial, index) => (
+                <motion.div
+                  key={testimonial.id}
+                  initial={{ opacity: 0, y: 30 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.8, delay: index * 0.2 }}
+                  className="bg-card border border-border rounded-2xl p-8 hover:border-primary transition-all hover:glow-effect"
+                >
+                  <div className="flex items-center gap-1 mb-4">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} size={18} className="text-yellow-500 fill-yellow-500" />
+                    ))}
+                  </div>
+                  <p className="text-muted-foreground italic mb-6">"{testimonial.review}"</p>
+                  <div className="flex items-center gap-4">
+                    {testimonial.image ? (
+                      <img src={testimonial.image} alt={testimonial.name} className="w-12 h-12 rounded-full object-cover" />
+                    ) : (
+                      <div className="w-12 h-12 rounded-full bg-gradient-accent flex items-center justify-center text-white font-bold">
+                        {testimonial.name.charAt(0)}
+                      </div>
+                    )}
+                    <div>
+                      <p className="font-semibold text-foreground">{testimonial.name}</p>
+                      {(testimonial.role || testimonial.company) && (
+                        <p className="text-sm text-muted-foreground">
+                          {testimonial.role}{testimonial.role && testimonial.company && ' at '}{testimonial.company}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* CTA Section */}
       <section className="relative z-10 py-20 px-4">
