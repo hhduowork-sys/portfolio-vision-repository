@@ -24,7 +24,19 @@ export default function AdminProjects() {
     live_link: '',
     github_link: '',
   });
+  const [techStackTags, setTechStackTags] = useState<string[]>([]);
+  const [techStackInput, setTechStackInput] = useState('');
   const [images, setImages] = useState<FileList | null>(null);
+
+  const suggestedTechs = [
+    'React', 'Vue', 'Angular', 'Svelte',
+    'Node.js', 'Express', 'Django', 'Flask', 'Laravel',
+    'PostgreSQL', 'MongoDB', 'MySQL', 'Supabase',
+    'TypeScript', 'JavaScript', 'Python', 'PHP',
+    'Tailwind CSS', 'Bootstrap', 'Material UI',
+    'AWS', 'Firebase', 'Vercel', 'Netlify', 'Heroku',
+    'Docker', 'Kubernetes', 'Git', 'GraphQL', 'REST API'
+  ];
 
   useEffect(() => {
     fetchProjects();
@@ -43,8 +55,22 @@ export default function AdminProjects() {
 
   const resetForm = () => {
     setFormData({ title: '', description: '', category: '', tech_stack: '', live_link: '', github_link: '' });
+    setTechStackTags([]);
+    setTechStackInput('');
     setImages(null);
     setEditingProject(null);
+  };
+
+  const addTechStackTag = (tech: string) => {
+    const trimmed = tech.trim();
+    if (trimmed && !techStackTags.includes(trimmed)) {
+      setTechStackTags([...techStackTags, trimmed]);
+      setTechStackInput('');
+    }
+  };
+
+  const removeTechStackTag = (tech: string) => {
+    setTechStackTags(techStackTags.filter(t => t !== tech));
   };
 
   const openEditDialog = (project: Project) => {
@@ -57,6 +83,7 @@ export default function AdminProjects() {
       live_link: project.live_link || '',
       github_link: project.github_link || '',
     });
+    setTechStackTags(project.tech_stack || []);
     setIsDialogOpen(true);
   };
 
@@ -67,7 +94,7 @@ export default function AdminProjects() {
     data.append('title', formData.title);
     data.append('description', formData.description);
     data.append('category', formData.category);
-    data.append('tech_stack', JSON.stringify(formData.tech_stack.split(',').map(s => s.trim()).filter(Boolean)));
+    data.append('tech_stack', JSON.stringify(techStackTags));
     data.append('live_link', formData.live_link);
     data.append('github_link', formData.github_link);
     
@@ -139,8 +166,51 @@ export default function AdminProjects() {
                 <Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} required className="bg-gray-700 border-gray-600 min-h-[100px]" />
               </div>
               <div className="space-y-2">
-                <Label>Tech Stack (comma-separated)</Label>
-                <Input value={formData.tech_stack} onChange={(e) => setFormData({ ...formData, tech_stack: e.target.value })} placeholder="React, Node.js, MongoDB" className="bg-gray-700 border-gray-600" />
+                <Label>Tech Stack</Label>
+                <div className="space-y-2">
+                  <div className="flex gap-2">
+                    <Input 
+                      value={techStackInput} 
+                      onChange={(e) => setTechStackInput(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          addTechStackTag(techStackInput);
+                        }
+                      }}
+                      placeholder="Type and press Enter or click suggestions" 
+                      className="bg-gray-700 border-gray-600" 
+                    />
+                    <Button type="button" onClick={() => addTechStackTag(techStackInput)} className="bg-purple-600 hover:bg-purple-700">Add</Button>
+                  </div>
+                  {techStackTags.length > 0 && (
+                    <div className="flex flex-wrap gap-2 p-3 bg-gray-700 rounded">
+                      {techStackTags.map(tech => (
+                        <span key={tech} className="bg-purple-600 text-white px-3 py-1 rounded-full flex items-center gap-2 text-sm">
+                          {tech}
+                          <button type="button" onClick={() => removeTechStackTag(tech)} className="hover:text-red-300">×</button>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  <div className="space-y-1">
+                    <p className="text-xs text-gray-400">Suggested technologies:</p>
+                    <div className="flex flex-wrap gap-1">
+                      {suggestedTechs
+                        .filter(tech => !techStackTags.includes(tech))
+                        .map(tech => (
+                          <button
+                            key={tech}
+                            type="button"
+                            onClick={() => addTechStackTag(tech)}
+                            className="text-xs bg-gray-700 hover:bg-gray-600 text-gray-300 px-2 py-1 rounded"
+                          >
+                            + {tech}
+                          </button>
+                        ))}
+                    </div>
+                  </div>
+                </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
