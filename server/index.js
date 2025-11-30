@@ -14,7 +14,7 @@ const __dirname = path.dirname(__filename);
 const app = express();
 const isProduction = process.env.NODE_ENV === 'production';
 const PORT = isProduction ? 5000 : 3001;
-const HOST = isProduction ? '0.0.0.0' : 'localhost';
+const HOST = '0.0.0.0';
 
 app.use(helmet({
   contentSecurityPolicy: false,
