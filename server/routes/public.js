@@ -115,10 +115,15 @@ router.get('/team', async (req, res) => {
       .select('*')
       .order('created_at', { ascending: false });
 
-    if (error) throw error;
+    if (error) {
+      if (error.code === 'PGRST116' || error.message?.includes('does not exist')) {
+        return res.json([]);
+      }
+      throw error;
+    }
     res.json(data || []);
   } catch (error) {
-    res.status(500).json({ error: 'Failed to fetch team members' });
+    res.json([]);
   }
 });
 
