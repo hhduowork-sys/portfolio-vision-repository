@@ -1,5 +1,4 @@
 import { motion } from "framer-motion";
-import { Link } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { api, Category } from "@/lib/api";
 
@@ -20,6 +19,15 @@ const ServiceCategories = () => {
     };
     fetchCategories();
   }, []);
+
+  const colors = [
+    "from-blue-500 to-cyan-500",
+    "from-purple-500 to-pink-500",
+    "from-green-500 to-emerald-500",
+    "from-orange-500 to-red-500",
+    "from-indigo-500 to-blue-500",
+    "from-yellow-500 to-orange-500",
+  ];
 
   return (
     <div className="min-h-screen pt-24 pb-16 px-4">
@@ -55,28 +63,37 @@ const ServiceCategories = () => {
                 key={category.id}
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: index * 0.1 }}
-            >
-              <Link
-                to={`/services/category/${category.id}`}
-                className="block bg-card border border-border rounded-2xl p-8 hover:border-primary transition-all hover:glow-effect group h-full"
+                viewport={{ once: true }}
+                transition={{ duration: 0.8, delay: index * 0.1 }}
+                className="group h-full"
               >
-                <div className={`w-16 h-16 rounded-xl bg-gradient-to-br ${category.color} flex items-center justify-center mb-6 group-hover:glow-effect transition-all`}>
-                  <category.icon size={32} className="text-white" />
+                <div className={`bg-gradient-to-br ${colors[index % colors.length]} p-8 rounded-2xl h-full flex flex-col justify-between text-white hover:glow-effect transition-all transform hover:scale-105 group-hover:shadow-2xl`}>
+                  <div>
+                    {category.images?.[0] && (
+                      <img src={category.images[0]} alt={category.name} className="w-full h-32 object-cover rounded-lg mb-4" />
+                    )}
+                    <h3 className="text-2xl font-heading font-bold mb-2">{category.name}</h3>
+                    <p className="text-white/90 text-sm">{category.description}</p>
+                  </div>
+                  {category.features && category.features.length > 0 && (
+                    <div className="mt-4 text-white/80 text-xs">
+                      <p className="font-semibold mb-2">Features:</p>
+                      <ul className="space-y-1">
+                        {category.features.slice(0, 3).map((feature, i) => (
+                          <li key={i}>✓ {feature}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-2 text-white/80 group-hover:text-white transition-colors mt-4">
+                    <span>Learn More</span>
+                    <span>→</span>
+                  </div>
                 </div>
-                <h3 className="text-2xl font-heading font-semibold mb-3 group-hover:text-primary transition-colors">
-                  {category.title}
-                </h3>
-                <p className="text-muted-foreground">{category.description}</p>
-                <div className="mt-6 text-primary font-semibold flex items-center gap-2">
-                  Learn More
-                  <span className="group-hover:translate-x-2 transition-transform">→</span>
-                </div>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );
