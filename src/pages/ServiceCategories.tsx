@@ -1,52 +1,25 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { ShoppingCart, Briefcase, Wrench, FileText, Layout, Zap } from "lucide-react";
+import { useEffect, useState } from "react";
+import { api, Category } from "@/lib/api";
 
 const ServiceCategories = () => {
-  const categories = [
-    {
-      id: "ecommerce",
-      icon: ShoppingCart,
-      title: "E-Commerce Website",
-      description: "Full-featured online stores with secure payment processing and inventory management",
-      color: "from-blue-500 to-cyan-500",
-    },
-    {
-      id: "business",
-      icon: Briefcase,
-      title: "Business Website",
-      description: "Professional corporate websites that establish credibility and showcase your services",
-      color: "from-purple-500 to-pink-500",
-    },
-    {
-      id: "service",
-      icon: Wrench,
-      title: "Service Website",
-      description: "Websites designed to highlight your services and generate quality leads",
-      color: "from-green-500 to-emerald-500",
-    },
-    {
-      id: "brochure",
-      icon: FileText,
-      title: "Brochure Website",
-      description: "Simple, elegant websites perfect for presenting company information",
-      color: "from-orange-500 to-red-500",
-    },
-    {
-      id: "portfolio",
-      icon: Layout,
-      title: "Portfolio Website",
-      description: "Showcase your creative work with stunning portfolio galleries",
-      color: "from-indigo-500 to-blue-500",
-    },
-    {
-      id: "landing",
-      icon: Zap,
-      title: "Landing Page",
-      description: "High-converting single pages optimized for marketing campaigns",
-      color: "from-yellow-500 to-orange-500",
-    },
-  ];
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const data = await api.getCategories();
+        setCategories(data);
+      } catch (error) {
+        console.error('Failed to fetch categories:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchCategories();
+  }, []);
 
   return (
     <div className="min-h-screen pt-24 pb-16 px-4">
@@ -67,12 +40,21 @@ const ServiceCategories = () => {
         </motion.div>
 
         {/* Categories Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {categories.map((category, index) => (
-            <motion.div
-              key={category.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
+        {isLoading ? (
+          <div className="flex items-center justify-center h-64">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
+          </div>
+        ) : categories.length === 0 ? (
+          <div className="text-center py-12 text-muted-foreground">
+            <p>No categories available yet.</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {categories.map((category, index) => (
+              <motion.div
+                key={category.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.8, delay: index * 0.1 }}
             >

@@ -1,67 +1,26 @@
 import { motion } from "framer-motion";
 import { ExternalLink } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { api, Project } from "@/lib/api";
 
 const Portfolio = () => {
-  const [selectedProject, setSelectedProject] = useState<number | null>(null);
+  const [selectedProject, setSelectedProject] = useState<string | null>(null);
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  // This will be replaced with actual API data from GET /api/projects
-  const projects = [
-    {
-      id: 1,
-      title: "E-Commerce Platform",
-      description: "Modern online store with advanced features",
-      image: "/placeholder.svg",
-      tags: ["React", "TypeScript", "Stripe"],
-      tech: ["React", "Node.js", "PostgreSQL"],
-      link: "#",
-    },
-    {
-      id: 2,
-      title: "Corporate Website",
-      description: "Professional business website with CMS",
-      image: "/placeholder.svg",
-      tags: ["Next.js", "CMS", "SEO"],
-      tech: ["Next.js", "Sanity", "Vercel"],
-      link: "#",
-    },
-    {
-      id: 3,
-      title: "Portfolio Showcase",
-      description: "Creative portfolio for a designer",
-      image: "/placeholder.svg",
-      tags: ["React", "Framer Motion", "3D"],
-      tech: ["React", "Three.js", "GSAP"],
-      link: "#",
-    },
-    {
-      id: 4,
-      title: "SaaS Landing Page",
-      description: "High-converting landing page",
-      image: "/placeholder.svg",
-      tags: ["React", "Tailwind", "Analytics"],
-      tech: ["React", "Tailwind CSS", "Google Analytics"],
-      link: "#",
-    },
-    {
-      id: 5,
-      title: "Restaurant Website",
-      description: "Beautiful website with online ordering",
-      image: "/placeholder.svg",
-      tags: ["React", "Payment", "Delivery"],
-      tech: ["React", "Stripe", "Maps API"],
-      link: "#",
-    },
-    {
-      id: 6,
-      title: "Real Estate Platform",
-      description: "Property listing and search platform",
-      image: "/placeholder.svg",
-      tags: ["Next.js", "Database", "Search"],
-      tech: ["Next.js", "PostgreSQL", "Algolia"],
-      link: "#",
-    },
-  ];
+  useEffect(() => {
+    const fetchProjects = async () => {
+      try {
+        const data = await api.getProjects();
+        setProjects(data);
+      } catch (error) {
+        console.error('Failed to fetch projects:', error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchProjects();
+  }, []);
 
   return (
     <div className="min-h-screen pt-24 pb-16 px-4">
@@ -82,43 +41,56 @@ const Portfolio = () => {
         </motion.div>
 
         {/* Projects Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {projects.map((project, index) => (
-            <motion.div
-              key={project.id}
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.8, delay: index * 0.1 }}
-              className="group cursor-pointer"
-              onClick={() => setSelectedProject(project.id)}
-            >
-              <div className="bg-card border border-border rounded-2xl overflow-hidden hover:border-primary transition-all hover:glow-effect">
-                <div className="aspect-video bg-gradient-accent relative overflow-hidden">
-                  <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                    <ExternalLink className="text-white" size={32} />
+        {isLoading ? (
+          <div className="flex items-center justify-center h-64">
+            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-purple-500"></div>
+          </div>
+        ) : projects.length === 0 ? (
+          <div className="text-center py-12 text-muted-foreground">
+            <p>No projects yet. Check back soon!</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {projects.map((project, index) => (
+              <motion.div
+                key={project.id}
+                initial={{ opacity: 0, y: 30 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.8, delay: index * 0.1 }}
+                className="group cursor-pointer"
+                onClick={() => setSelectedProject(project.id)}
+              >
+                <div className="bg-card border border-border rounded-2xl overflow-hidden hover:border-primary transition-all hover:glow-effect">
+                  <div className="aspect-video bg-gradient-accent relative overflow-hidden">
+                    {project.images?.[0] && (
+                      <img src={project.images[0]} alt={project.title} className="w-full h-full object-cover" />
+                    )}
+                    <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      <ExternalLink className="text-white" size={32} />
+                    </div>
+                  </div>
+                  <div className="p-6">
+                    <h3 className="text-2xl font-heading font-semibold mb-2 group-hover:text-primary transition-colors">
+                      {project.title}
+                    </h3>
+                    <p className="text-muted-foreground mb-4">{project.description}</p>
+                    <div className="flex flex-wrap gap-2">
+                      {project.tech_stack?.map((tech) => (
+                        <span
+                          key={tech}
+                          className="px-3 py-1 rounded-full bg-secondary text-foreground text-sm font-medium"
+                        >
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                 </div>
-                <div className="p-6">
-                  <h3 className="text-2xl font-heading font-semibold mb-2 group-hover:text-primary transition-colors">
-                    {project.title}
-                  </h3>
-                  <p className="text-muted-foreground mb-4">{project.description}</p>
-                  <div className="flex flex-wrap gap-2">
-                    {project.tags.map((tag) => (
-                      <span
-                        key={tag}
-                        className="px-3 py-1 rounded-full bg-secondary text-foreground text-sm font-medium"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
+              </motion.div>
+            ))}
+          </div>
+        )}
 
         {/* Project Modal */}
         {selectedProject && (
@@ -136,7 +108,9 @@ const Portfolio = () => {
             >
               {projects.find((p) => p.id === selectedProject) && (
                 <>
-                  <div className="aspect-video bg-gradient-accent rounded-xl mb-6"></div>
+                  {projects.find((p) => p.id === selectedProject)?.images?.[0] && (
+                    <img src={projects.find((p) => p.id === selectedProject)?.images?.[0]} alt="project" className="aspect-video rounded-xl mb-6 w-full object-cover" />
+                  )}
                   <h2 className="text-3xl font-heading font-bold mb-4">
                     {projects.find((p) => p.id === selectedProject)?.title}
                   </h2>
@@ -148,7 +122,7 @@ const Portfolio = () => {
                     <div className="flex flex-wrap gap-2">
                       {projects
                         .find((p) => p.id === selectedProject)
-                        ?.tech.map((tech) => (
+                        ?.tech_stack?.map((tech) => (
                           <span
                             key={tech}
                             className="px-4 py-2 rounded-full bg-secondary text-foreground font-medium"
