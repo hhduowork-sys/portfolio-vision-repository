@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { Mail, Phone, MapPin, MessageSquare } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { api } from "@/lib/api";
 
 const Contact = () => {
   const [formData, setFormData] = useState({
@@ -9,23 +10,29 @@ const Contact = () => {
     email: "",
     message: "",
   });
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setIsLoading(true);
     
-    // This will POST to /api/contact
     try {
-      // Placeholder for API call
-      console.log("Form submitted:", formData);
+      await api.submitContact({
+        name: formData.name,
+        email: formData.email,
+        message: formData.message,
+      });
       toast.success("Message sent successfully! We'll get back to you soon.");
       setFormData({ name: "", email: "", message: "" });
     } catch (error) {
-      toast.error("Failed to send message. Please try again.");
+      toast.error(error instanceof Error ? error.message : "Failed to send message. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
 
   const handleWhatsApp = () => {
-    const phoneNumber = "1234567890"; // Replace with actual number
+    const phoneNumber = "+92 3453030603"; // Replace with actual number
     const message = encodeURIComponent("Hi! I'm interested in your web development services.");
     window.open(`https://wa.me/${phoneNumber}?text=${message}`, "_blank");
   };
@@ -100,9 +107,10 @@ const Contact = () => {
 
               <button
                 type="submit"
-                className="w-full px-8 py-4 rounded-full bg-gradient-accent text-white font-semibold text-lg hover:glow-effect transition-all"
+                disabled={isLoading}
+                className="w-full px-8 py-4 rounded-full bg-gradient-accent text-white font-semibold text-lg hover:glow-effect transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Send Message
+                {isLoading ? 'Sending...' : 'Send Message'}
               </button>
             </form>
           </motion.div>
@@ -124,7 +132,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1">Email</h3>
-                    <p className="text-muted-foreground">info@devauratech.com</p>
+                    <p className="text-muted-foreground">devauratech301</p>
                   </div>
                 </div>
 
@@ -134,7 +142,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1">Phone</h3>
-                    <p className="text-muted-foreground">+1 (555) 123-4567</p>
+                    <p className="text-muted-foreground">+92 3453030603</p>
                   </div>
                 </div>
 
@@ -144,7 +152,7 @@ const Contact = () => {
                   </div>
                   <div>
                     <h3 className="font-semibold mb-1">Location</h3>
-                    <p className="text-muted-foreground">San Francisco, CA</p>
+                    <p className="text-muted-foreground">Karachi,Pakistan</p>
                   </div>
                 </div>
               </div>
