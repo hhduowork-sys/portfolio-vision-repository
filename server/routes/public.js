@@ -36,12 +36,20 @@ router.get('/projects/:id', async (req, res) => {
 
 router.get('/categories', async (req, res) => {
   try {
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('categories')
       .select('*')
       .order('name', { ascending: true });
 
     if (error) throw error;
+    
+    data = data?.map(cat => ({
+      ...cat,
+      images: typeof cat.images === 'string' ? JSON.parse(cat.images) : (cat.images || []),
+      features: typeof cat.features === 'string' ? JSON.parse(cat.features) : (cat.features || []),
+      templates: typeof cat.templates === 'string' ? JSON.parse(cat.templates) : (cat.templates || []),
+    })) || [];
+    
     res.json(data);
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch categories' });
@@ -50,7 +58,7 @@ router.get('/categories', async (req, res) => {
 
 router.get('/categories/:id', async (req, res) => {
   try {
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('categories')
       .select('*')
       .eq('id', req.params.id)
@@ -58,6 +66,14 @@ router.get('/categories/:id', async (req, res) => {
 
     if (error) throw error;
     if (!data) return res.status(404).json({ error: 'Category not found' });
+    
+    data = {
+      ...data,
+      images: typeof data.images === 'string' ? JSON.parse(data.images) : (data.images || []),
+      features: typeof data.features === 'string' ? JSON.parse(data.features) : (data.features || []),
+      templates: typeof data.templates === 'string' ? JSON.parse(data.templates) : (data.templates || []),
+    };
+    
     res.json(data);
   } catch (error) {
     res.status(500).json({ error: 'Failed to fetch category' });
