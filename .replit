@@ -46,6 +46,10 @@ externalPort = 3002
 localPort = 39713
 externalPort = 3000
 
+[[ports]]
+localPort = 43583
+externalPort = 3003
+
 [deployment]
 deploymentTarget = "autoscale"
 build = ["npm", "run", "build"]

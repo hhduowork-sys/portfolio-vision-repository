@@ -6,6 +6,7 @@ import { api, Category } from "@/lib/api";
 const ServiceCategories = () => {
   const [categories, setCategories] = useState<Category[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [imageLoading, setImageLoading] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     const fetchCategories = async () => {
@@ -20,6 +21,23 @@ const ServiceCategories = () => {
     };
     fetchCategories();
   }, []);
+
+  // Optimize Cloudinary image URLs for better quality and performance
+  const optimizeImageUrl = (url: string) => {
+    if (!url) return url;
+    if (url.includes('cloudinary.com')) {
+      // Add Cloudinary transformation parameters
+      return url.replace('/upload/', '/upload/w_600,h_300,c_fill,q_auto:best,f_auto/');
+    }
+    return url;
+  };
+
+  const handleImageLoad = (categoryId: string) => {
+    setImageLoading(prev => ({
+      ...prev,
+      [categoryId]: false
+    }));
+  };
 
   const colors = [
     "from-blue-500 to-cyan-500",
@@ -69,11 +87,32 @@ const ServiceCategories = () => {
                 className="group h-full"
               >
                 <Link to={`/services/category/${category.id}`} className="block h-full">
-                  <div className={`bg-gradient-to-br ${colors[index % colors.length]} p-8 rounded-2xl h-full flex flex-col justify-between text-white hover:glow-effect transition-all transform hover:scale-105 group-hover:shadow-2xl cursor-pointer`}>
-                    <div>
+                  <div className={`bg-gradient-to-br ${colors[index % colors.length]} p-0 rounded-2xl h-full flex flex-col justify-between text-white hover:glow-effect transition-all transform hover:scale-105 group-hover:shadow-2xl cursor-pointer overflow-hidden`}>
+                    {/* Image Section */}
+                    <div className="relative">
                       {category.images?.[0] && (
-                        <img src={category.images[0]} alt={category.name} className="w-full h-32 object-cover rounded-lg mb-4" />
+                        <>
+                          {imageLoading[category.id] !== false && (
+                            <div className="w-full h-48 bg-black/20 flex items-center justify-center">
+                              <div className="animate-pulse text-white/50">Loading...</div>
+                            </div>
+                          )}
+                          <img 
+                            src={optimizeImageUrl(category.images[0])} 
+                            alt={category.name} 
+                            className={`w-full h-48 object-cover transition-all duration-500 ${
+                              imageLoading[category.id] !== false ? 'opacity-0' : 'opacity-100'
+                            }`}
+                            onLoad={() => handleImageLoad(category.id)}
+                            loading="lazy"
+                          />
+                        </>
                       )}
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                    </div>
+                    {/* Content Section */}
+                    <div className="p-6 flex flex-col justify-between flex-1">
+                      <div>
                       <h3 className="text-2xl font-heading font-bold mb-2">{category.name}</h3>
                       <p className="text-white/90 text-sm">{category.description}</p>
                     </div>
