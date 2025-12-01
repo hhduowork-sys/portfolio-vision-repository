@@ -113,22 +113,23 @@ const ServiceCategories = () => {
                     {/* Content Section */}
                     <div className="p-6 flex flex-col justify-between flex-1">
                       <div>
-                      <h3 className="text-2xl font-heading font-bold mb-2">{category.name}</h3>
-                      <p className="text-white/90 text-sm">{category.description}</p>
-                    </div>
-                    {category.features && category.features.length > 0 && (
-                      <div className="mt-4 text-white/80 text-xs">
-                        <p className="font-semibold mb-2">Features:</p>
-                        <ul className="space-y-1">
-                          {category.features.slice(0, 3).map((feature, i) => (
-                            <li key={i}>✓ {feature}</li>
-                          ))}
-                        </ul>
+                        <h3 className="text-2xl font-heading font-bold mb-2">{category.name}</h3>
+                        <p className="text-white/90 text-sm">{category.description}</p>
                       </div>
-                    )}
-                    <div className="flex items-center gap-2 text-white/80 group-hover:text-white transition-colors mt-4">
-                      <span>Learn More</span>
-                      <span>→</span>
+                      {category.features && category.features.length > 0 && (
+                        <div className="mt-4 text-white/80 text-xs">
+                          <p className="font-semibold mb-2">Features:</p>
+                          <ul className="space-y-1">
+                            {category.features.slice(0, 3).map((feature, i) => (
+                              <li key={i}>✓ {feature}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      <div className="flex items-center gap-2 text-white/80 group-hover:text-white transition-colors mt-4">
+                        <span>Learn More</span>
+                        <span>→</span>
+                      </div>
                     </div>
                   </div>
                 </Link>
